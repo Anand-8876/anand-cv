@@ -1,116 +1,120 @@
-import { profile, stats, experience, projects, skills } from './data';
+import { profile, stats, experience, projects, skills, education } from './data';
 
-const h = (tag: string, cls = '', html = ''): HTMLElement => {
-  const el = document.createElement(tag);
-  if (cls) el.className = cls;
-  if (html) el.innerHTML = html;
-  return el;
-};
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function navBar(): HTMLElement {
-  const nav = h('nav', 'nav');
-  nav.innerHTML = `
-    <a class="brand" href="#top">AN<span>.</span></a>
-    <div class="nav-links">
-      <a href="#work">Work</a>
-      <a href="#projects">Projects</a>
-      <a href="#skills">Skills</a>
-      <a href="#contact">Contact</a>
-    </div>`;
-  return nav;
+const PROMPT = `<span class="u">anand</span><span class="at">@</span><span class="h">resume</span><span class="p">:~$</span>`;
+
+/** A command block: an auto-typed command line + its output. */
+function block(cmd: string, output: string, id: string): string {
+  return `
+  <section class="block" id="${id}" data-cmd="${esc(cmd)}">
+    <div class="cmdline">${PROMPT} <span class="cmd"></span><span class="run-caret">▋</span></div>
+    <div class="out">${output}</div>
+  </section>`;
 }
 
-function hero(): HTMLElement {
-  const s = h('header', 'hero');
-  s.id = 'top';
-  s.innerHTML = `
-    <p class="eyebrow">${profile.location}</p>
-    <h1 class="name">${profile.name}</h1>
-    <h2 class="title"><span class="type" id="typed"></span><span class="caret">▌</span></h2>
-    <p class="tagline">${profile.tagline}</p>
+function heroOutput(): string {
+  return `
+    <p class="boot">booting résumé&nbsp;&nbsp;<span class="ok">[ ok ]</span>&nbsp;&nbsp;<span class="wave">👋</span> hi, i'm</p>
+    <h1 class="bigname">${profile.name}</h1>
+    <p class="role"><b>${profile.title}</b></p>
+    <p class="role accent">${profile.tagline}</p>
     <p class="blurb">${profile.blurb}</p>
-    <div class="cta">
-      <a class="btn primary" href="#projects">View work</a>
-      <a class="btn ghost" href="${profile.links.github}" target="_blank" rel="noopener">GitHub ↗</a>
-    </div>
     <div class="stats">
-      ${stats.map((x) => `<div class="stat"><span class="num">${x.value}</span><span class="lbl">${x.label}</span></div>`).join('')}
+      ${stats.map((s) => `<span class="stat"><b>${s.value}</b> ${s.label}</span>`).join('')}
     </div>
-    <div class="scroll-hint">scroll<span>↓</span></div>`;
-  return s;
+    <p class="hint">type <code>help</code> in the prompt below · <code>resume</code> downloads the PDF · or scroll ↓</p>`;
 }
 
-function sectionTitle(idx: string, text: string): string {
-  return `<div class="sec-head"><span class="idx">${idx}</span><h3>${text}</h3></div>`;
+function expOutput(): string {
+  return `<div class="timeline">${experience
+    .map(
+      (e) => `
+      <article class="entry">
+        <div class="entry-head">
+          <span class="dot"></span>
+          <b>${e.role}</b> <span class="dim">@ ${e.company}</span>
+          <span class="period">${e.period}</span>
+        </div>
+        <ul>${e.points.map((p) => `<li>${p}</li>`).join('')}</ul>
+      </article>`,
+    )
+    .join('')}</div>`;
 }
 
-function work(): HTMLElement {
-  const s = h('section', 'section', sectionTitle('01', 'Experience'));
-  s.id = 'work';
-  const list = h('div', 'timeline');
-  experience.forEach((e) => {
-    const card = h('article', 'card tilt');
-    card.innerHTML = `
-      <div class="card-glow"></div>
-      <div class="row"><h4>${e.role}</h4><span class="period">${e.period}</span></div>
-      <p class="company">${e.company}</p>
-      <ul>${e.points.map((p) => `<li>${p}</li>`).join('')}</ul>`;
-    list.appendChild(card);
-  });
-  s.appendChild(list);
-  return s;
+function projOutput(): string {
+  return `<div class="projects">${projects
+    .map(
+      (p) => `
+      <article class="proj">
+        <div class="proj-top"><span class="file">${p.name}/</span></div>
+        <p class="pblurb">${p.blurb}</p>
+        <div class="chips">${p.tech.map((t) => `<span class="chip">${t}</span>`).join('')}</div>
+        <div class="plinks">
+          <a href="${p.repo}" target="_blank" rel="noopener">git clone ↗</a>
+          ${p.live ? `<a href="${p.live}" target="_blank" rel="noopener">./run ↗</a>` : ''}
+        </div>
+      </article>`,
+    )
+    .join('')}</div>`;
 }
 
-function projectGrid(): HTMLElement {
-  const s = h('section', 'section', sectionTitle('02', 'Selected projects'));
-  s.id = 'projects';
-  const grid = h('div', 'grid');
-  projects.forEach((p) => {
-    const card = h('article', 'card tilt proj');
-    const live = p.live ? `<a href="${p.live}" target="_blank" rel="noopener">Live ↗</a>` : '';
-    card.innerHTML = `
-      <div class="card-glow"></div>
-      <h4>${p.name}</h4>
-      <p class="pblurb">${p.blurb}</p>
-      <div class="chips">${p.tech.map((t) => `<span class="chip">${t}</span>`).join('')}</div>
-      <div class="plinks"><a href="${p.repo}" target="_blank" rel="noopener">Code ↗</a>${live}</div>`;
-    grid.appendChild(card);
-  });
-  s.appendChild(grid);
-  return s;
+function eduOutput(): string {
+  return `<div class="timeline">${education
+    .map(
+      (e) => `
+      <div class="entry">
+        <div class="entry-head"><span class="dot"></span><b>${e.degree}</b><span class="period">${e.period}</span></div>
+        <p class="company">${e.school}</p>
+      </div>`,
+    )
+    .join('')}</div>`;
 }
 
-function skillWall(): HTMLElement {
-  const s = h('section', 'section', sectionTitle('03', 'Skills'));
-  s.id = 'skills';
-  const wrap = h('div', 'skills');
-  skills.forEach((g) => {
-    const col = h('div', 'skill-col');
-    col.innerHTML = `<h5>${g.group}</h5><div class="chips">${g.items
-      .map((i) => `<span class="chip">${i}</span>`)
-      .join('')}</div>`;
-    wrap.appendChild(col);
-  });
-  s.appendChild(wrap);
-  return s;
+function skillsOutput(): string {
+  return `<div class="skills">${skills
+    .map(
+      (g) => `<div class="skill-row"><span class="key">"${g.group}"</span>: [ ${g.items
+        .map((i) => `<span class="chip">${i}</span>`)
+        .join('')} ]</div>`,
+    )
+    .join('')}</div>`;
 }
 
-function contact(): HTMLElement {
-  const s = h('section', 'section contact', sectionTitle('04', 'Get in touch'));
-  s.id = 'contact';
+function contactOutput(): string {
   const L = profile.links;
-  s.innerHTML += `
+  return `
     <p class="big">Open to full-stack / SDE roles in Delhi-NCR.</p>
     <div class="links">
-      <a href="mailto:${L.email}">${L.email}</a>
-      <a href="${L.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a>
-      <a href="${L.github}" target="_blank" rel="noopener">GitHub ↗</a>
-      <a href="${L.portfolio}" target="_blank" rel="noopener">Portfolio ↗</a>
-    </div>
-    <footer>Built with Three.js + TypeScript · <span>${new Date().getFullYear()}</span></footer>`;
-  return s;
+      <a href="mailto:${L.email}">✉ ${L.email}</a>
+      <a href="tel:${L.phone.replace(/\s/g, '')}">☎ ${L.phone}</a>
+      <a href="${L.linkedin}" target="_blank" rel="noopener">in/ linkedin ↗</a>
+      <a href="${L.github}" target="_blank" rel="noopener">@ github ↗</a>
+      <a href="${L.portfolio}" target="_blank" rel="noopener">⌂ portfolio ↗</a>
+    </div>`;
 }
 
 export function buildUI(root: HTMLElement) {
-  root.append(navBar(), hero(), work(), projectGrid(), skillWall(), contact());
+  root.innerHTML = `
+  <div class="term">
+    <div class="titlebar">
+      <span class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></span>
+      <span class="tt">anand@resume: ~ — zsh</span>
+      <a id="dl" class="print-btn" href="/resume.pdf" download="Anand_Resume.pdf" title="Download one-page résumé (PDF)">⤓ resume.pdf</a>
+    </div>
+    <div class="body">
+      ${block('whoami && cat intro.md', heroOutput(), 'about')}
+      ${block('./experience --all', expOutput(), 'experience')}
+      ${block('cat education.md', eduOutput(), 'education')}
+      ${block('ls -la ~/projects', projOutput(), 'projects')}
+      ${block('cat skills.json', skillsOutput(), 'skills')}
+      ${block('contact --me', contactOutput(), 'contact')}
+      <section class="live">
+        <div class="liveline">${PROMPT} <span id="input" class="cmd input"></span><span class="run-caret live-caret">▋</span></div>
+        <div id="live-out"></div>
+      </section>
+      <footer class="foot">// one-page résumé, as a terminal · <span>${new Date().getFullYear()}</span> · type <code>help</code> or hit <code>⤓ resume.pdf</code></footer>
+    </div>
+  </div>`;
 }

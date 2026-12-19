@@ -1,166 +1,210 @@
-import * as THREE from 'three';
 import { buildUI } from './ui';
-import { profile } from './data';
+import { profile, experience, projects, skills, education } from './data';
 import './style.css';
 
-const app = document.getElementById('app') as HTMLElement;
-buildUI(app);
+const screen = document.getElementById('screen') as HTMLElement;
+buildUI(screen);
 
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ----------------------------------------------------------- 3D background */
-const canvas = document.getElementById('bg') as HTMLCanvasElement;
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(window.innerWidth, window.innerHeight);
+/* ----------------------------------------------------------- code rain */
+const canvas = document.getElementById('rain') as HTMLCanvasElement;
+const ctx = canvas.getContext('2d')!;
+const GLYPHS = '01{}<>[]();=+-*/&|!#$_.?:ABCDEF0123456789$>npm run devgit push'.split('');
+let cols: number[] = [];
+let fontSize = 16;
 
-const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x05060f, 0.055);
-
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
-camera.position.set(0, 0, 9);
-
-const CYAN = new THREE.Color(0x4cc9f0);
-const MAGENTA = new THREE.Color(0xf72585);
-
-/* Central core: a glowing wireframe icosahedron + an orbiting point shell */
-const core = new THREE.Group();
-scene.add(core);
-
-const icoGeo = new THREE.IcosahedronGeometry(2.1, 1);
-const wire = new THREE.LineSegments(
-  new THREE.WireframeGeometry(icoGeo),
-  new THREE.LineBasicMaterial({ color: CYAN, transparent: true, opacity: 0.55 }),
-);
-core.add(wire);
-
-const innerGeo = new THREE.IcosahedronGeometry(1.35, 0);
-const inner = new THREE.Mesh(
-  innerGeo,
-  new THREE.MeshBasicMaterial({ color: MAGENTA, wireframe: true, transparent: true, opacity: 0.35 }),
-);
-core.add(inner);
-
-// Point shell hugging the icosahedron vertices, scaled out a little
-const shellGeo = new THREE.IcosahedronGeometry(2.6, 2);
-const shell = new THREE.Points(
-  shellGeo,
-  new THREE.PointsMaterial({ color: 0x9bf6ff, size: 0.035, transparent: true, opacity: 0.8 }),
-);
-core.add(shell);
-
-/* Starfield */
-const STAR_COUNT = 1400;
-const starPos = new Float32Array(STAR_COUNT * 3);
-for (let i = 0; i < STAR_COUNT; i++) {
-  const r = 14 + Math.random() * 26;
-  const t = Math.random() * Math.PI * 2;
-  const p = Math.acos(2 * Math.random() - 1);
-  starPos[i * 3] = r * Math.sin(p) * Math.cos(t);
-  starPos[i * 3 + 1] = r * Math.sin(p) * Math.sin(t);
-  starPos[i * 3 + 2] = r * Math.cos(p);
+function sizeRain() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  fontSize = Math.max(13, Math.round(window.innerWidth / 90));
+  const n = Math.floor(canvas.width / fontSize);
+  cols = Array.from({ length: n }, () => Math.random() * -50);
 }
-const starGeo = new THREE.BufferGeometry();
-starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
-const stars = new THREE.Points(
-  starGeo,
-  new THREE.PointsMaterial({ color: 0xaab4ff, size: 0.06, transparent: true, opacity: 0.7 }),
-);
-scene.add(stars);
+sizeRain();
+window.addEventListener('resize', sizeRain);
 
-/* ------------------------------------------------------------- interaction */
-const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-window.addEventListener('pointermove', (e) => {
-  pointer.tx = (e.clientX / window.innerWidth - 0.5) * 2;
-  pointer.ty = (e.clientY / window.innerHeight - 0.5) * 2;
-});
-
-let scrollN = 0;
-const onScroll = () => {
-  const max = document.body.scrollHeight - window.innerHeight;
-  scrollN = max > 0 ? window.scrollY / max : 0;
-};
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
-
-window.addEventListener('resize', () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight);
-});
-
-/* ------------------------------------------------------------------- loop */
-const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
-  const t = clock.getElapsedTime();
-
-  pointer.x += (pointer.tx - pointer.x) * 0.05;
-  pointer.y += (pointer.ty - pointer.y) * 0.05;
-
-  if (!reduceMotion) {
-    core.rotation.y = t * 0.15 + scrollN * Math.PI * 2;
-    core.rotation.x = Math.sin(t * 0.3) * 0.2 + pointer.y * 0.3;
-    inner.rotation.y = -t * 0.4;
-    inner.rotation.z = t * 0.2;
-    shell.rotation.y = -t * 0.08;
-    stars.rotation.y = t * 0.01;
-    const pulse = 1 + Math.sin(t * 1.5) * 0.03;
-    core.scale.setScalar(pulse);
+function drawRain() {
+  ctx.fillStyle = 'rgba(6, 10, 8, 0.08)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.font = `${fontSize}px 'JetBrains Mono', monospace`;
+  for (let i = 0; i < cols.length; i++) {
+    const ch = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    const x = i * fontSize;
+    const y = cols[i] * fontSize;
+    ctx.fillStyle = Math.random() > 0.975 ? 'rgba(180,255,220,0.9)' : 'rgba(39,255,153,0.28)';
+    ctx.fillText(ch, x, y);
+    if (y > canvas.height && Math.random() > 0.975) cols[i] = 0;
+    cols[i] += 0.5;
   }
-
-  // Parallax + travel deeper as you scroll
-  camera.position.x += (pointer.x * 1.2 - camera.position.x) * 0.05;
-  camera.position.y += (-pointer.y * 1.2 - camera.position.y) * 0.05;
-  camera.position.z = 9 - scrollN * 3.5;
-  camera.lookAt(scene.position);
-
-  renderer.render(scene, camera);
+  requestAnimationFrame(drawRain);
 }
-animate();
+if (reduce) {
+  // one static dim pass
+  ctx.fillStyle = 'rgba(6,10,8,1)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+} else {
+  drawRain();
+}
 
-/* --------------------------------------------------------- DOM animations */
-// Typing effect
-const typed = document.getElementById('typed');
-if (typed) {
-  const text = profile.title;
-  if (reduceMotion) {
-    typed.textContent = text;
-  } else {
+/* ------------------------------------------------- typewriter helper */
+function typeInto(el: HTMLElement, text: string, speed = 32): Promise<void> {
+  return new Promise((resolve) => {
+    if (reduce) {
+      el.textContent = text;
+      resolve();
+      return;
+    }
     let i = 0;
     const tick = () => {
-      typed.textContent = text.slice(0, i);
-      if (i++ <= text.length) setTimeout(tick, 55);
+      el.textContent = text.slice(0, i);
+      if (i++ <= text.length) setTimeout(tick, speed + Math.random() * 25);
+      else resolve();
     };
     tick();
-  }
+  });
 }
 
-// Reveal on scroll
+/* ------------------------- type each section's command when it scrolls in */
 const io = new IntersectionObserver(
   (entries) => {
     entries.forEach((en) => {
-      if (en.isIntersecting) {
-        en.target.classList.add('in');
-        io.unobserve(en.target);
-      }
+      if (!en.isIntersecting) return;
+      const sec = en.target as HTMLElement;
+      io.unobserve(sec);
+      const cmdEl = sec.querySelector<HTMLElement>('.cmd');
+      const caret = sec.querySelector<HTMLElement>('.run-caret');
+      const out = sec.querySelector<HTMLElement>('.out');
+      const cmd = sec.dataset.cmd || '';
+      if (out) out.classList.remove('reveal');
+      typeInto(cmdEl!, cmd).then(() => {
+        if (caret) caret.style.display = 'none';
+        if (out) out.classList.add('reveal');
+      });
     });
   },
-  { threshold: 0.15 },
+  { threshold: 0.25 },
 );
-document.querySelectorAll('.section, .card').forEach((el) => io.observe(el));
+document.querySelectorAll('.block').forEach((b) => io.observe(b));
 
-// 3D tilt on cards
-document.querySelectorAll<HTMLElement>('.tilt').forEach((card) => {
-  card.addEventListener('pointermove', (e) => {
-    const r = card.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    card.style.transform = `perspective(900px) rotateY(${px * 7}deg) rotateX(${-py * 7}deg) translateY(-4px)`;
-    card.style.setProperty('--mx', `${(px + 0.5) * 100}%`);
-    card.style.setProperty('--my', `${(py + 0.5) * 100}%`);
+/* ------------------------- reveal all (for printing to PDF) */
+function revealAll() {
+  document.querySelectorAll<HTMLElement>('.block').forEach((sec) => {
+    const cmdEl = sec.querySelector<HTMLElement>('.cmd');
+    if (cmdEl && !cmdEl.textContent) cmdEl.textContent = sec.dataset.cmd || '';
+    sec.querySelector('.out')?.classList.add('reveal');
+    const caret = sec.querySelector<HTMLElement>('.run-caret');
+    if (caret) caret.style.display = 'none';
   });
-  card.addEventListener('pointerleave', () => {
-    card.style.transform = '';
-  });
+}
+window.addEventListener('beforeprint', revealAll);
+function downloadResume() {
+  const a = document.createElement('a');
+  a.href = '/resume.pdf';
+  a.download = 'Anand_Resume.pdf';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/* ---------------------------------------------- interactive shell */
+const input = document.getElementById('input') as HTMLElement;
+const liveOut = document.getElementById('live-out') as HTMLElement;
+let buf = '';
+const history: string[] = [];
+let hIdx = 0;
+
+const render = () => (input.textContent = buf);
+
+function print(html: string) {
+  const div = document.createElement('div');
+  div.className = 'live-block';
+  div.innerHTML = html;
+  liveOut.appendChild(div);
+}
+
+const linkList = (arr: { label: string; href: string }[]) =>
+  arr.map((a) => `<a href="${a.href}" target="_blank" rel="noopener">${a.label}</a>`).join('  ·  ');
+
+const COMMANDS: Record<string, () => string> = {
+  help: () =>
+    `available: <b>help about experience education projects skills contact resume clear banner sudo</b><br>tip: ↑/↓ for history · <code>resume</code> saves a PDF · or just scroll.`,
+  about: () => `${profile.name} — ${profile.title}<br>${profile.blurb}`,
+  whoami: () => COMMANDS.about(),
+  experience: () =>
+    experience.map((e) => `• <b>${e.role}</b> @ ${e.company} <span class="dim">(${e.period})</span>`).join('<br>'),
+  work: () => COMMANDS.experience(),
+  projects: () =>
+    projects
+      .map((p) => `• <b>${p.name}</b> — ${p.tech.join(', ')}<br>&nbsp;&nbsp;<a href="${p.repo}" target="_blank" rel="noopener">${p.repo}</a>`)
+      .join('<br>'),
+  ls: () => projects.map((p) => p.name).join('   '),
+  skills: () => skills.map((g) => `<b>${g.group}:</b> ${g.items.join(', ')}`).join('<br>'),
+  education: () => education.map((e) => `<b>${e.degree}</b> — ${e.school} <span class="dim">(${e.period})</span>`).join('<br>'),
+  resume: () => { downloadResume(); return `<span class="dim">downloading Anand_Resume.pdf (one page)…</span>`; },
+  download: () => COMMANDS.resume(),
+  cv: () => COMMANDS.resume(),
+  contact: () =>
+    linkList([
+      { label: profile.links.email, href: `mailto:${profile.links.email}` },
+      { label: 'LinkedIn', href: profile.links.linkedin },
+      { label: 'GitHub', href: profile.links.github },
+    ]),
+  social: () => COMMANDS.contact(),
+  banner: () =>
+    `<pre class="mini">  _ _  hi, i'm anand\n ( | ) full-stack · devops · appsec</pre>`,
+  sudo: () => `<span class="warn">user is not in the sudoers file. This incident will be reported. 😏</span>`,
+  clear: () => {
+    liveOut.innerHTML = '';
+    return '';
+  },
+};
+
+function runCommand(raw: string) {
+  const cmd = raw.trim();
+  print(`<div class="echo"><span class="u">anand</span><span class="at">@</span><span class="h">portfolio</span><span class="p">:~$</span> ${cmd.replace(/</g, '&lt;')}</div>`);
+  if (!cmd) return;
+  const key = cmd.split(/\s+/)[0].toLowerCase();
+  const fn = COMMANDS[key];
+  if (key === 'clear') {
+    COMMANDS.clear();
+    return;
+  }
+  print(fn ? fn() : `<span class="warn">command not found: ${key.replace(/</g, '&lt;')}</span> — try <b>help</b>`);
+  liveOut.lastElementChild?.scrollIntoView({ block: 'nearest' });
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const target = e.target as HTMLElement;
+  if (target && (target.tagName === 'A')) return;
+
+  if (e.key === 'Enter') {
+    if (buf.trim()) {
+      history.push(buf);
+      hIdx = history.length;
+    }
+    runCommand(buf);
+    buf = '';
+    render();
+    document.querySelector('.live')?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    e.preventDefault();
+  } else if (e.key === 'Backspace') {
+    buf = buf.slice(0, -1);
+    render();
+    e.preventDefault();
+  } else if (e.key === 'ArrowUp') {
+    if (history.length) { hIdx = Math.max(0, hIdx - 1); buf = history[hIdx] || ''; render(); }
+    e.preventDefault();
+  } else if (e.key === 'ArrowDown') {
+    if (history.length) { hIdx = Math.min(history.length, hIdx + 1); buf = history[hIdx] || ''; render(); }
+    e.preventDefault();
+  } else if (e.key.length === 1) {
+    buf += e.key;
+    render();
+  }
+});
+
+document.querySelector('.live')?.addEventListener('click', () => {
+  document.querySelector('.live')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 });
