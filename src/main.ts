@@ -83,7 +83,9 @@ const io = new IntersectionObserver(
       });
     });
   },
-  { threshold: 0.25 },
+  // A fixed share of a tall section may never fit on a phone screen, so start
+  // as soon as its top edge is a little way into view.
+  { threshold: 0, rootMargin: '0px 0px -15% 0px' },
 );
 document.querySelectorAll('.block').forEach((b) => io.observe(b));
 

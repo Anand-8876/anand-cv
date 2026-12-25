@@ -90,8 +90,15 @@ export const projects: Project[] = [
     blurb:
       'A DSA practice platform and online judge: 100 problems (arrays to graphs/DP), Monaco editor, progressive unlocks and a leaderboard. A Python/JS judge runs code in a concurrency-limited subprocess pool with time/output/heap limits, cross-checked against reference solutions.',
     tech: ['Node.js', 'Express', 'SQLite', 'JWT', 'Python'],
-    repo: 'https://github.com/Anand-8876/coding-round',
+    repo: 'https://github.com/Anand-8876/codearena',
     live: 'https://coding-round.vercel.app',
+  },
+  {
+    name: 'Nova',
+    blurb:
+      'A Jarvis-style voice and chat assistant that runs fully offline: a LoRA fine-tuned Qwen3-1.7B (GGUF) on CPU via llama.cpp with streamed replies, Whisper speech-to-text and Piper text-to-speech for hands-free use, and a React console with an audio-reactive Three.js core.',
+    tech: ['Python', 'FastAPI', 'llama.cpp', 'Whisper', 'Piper', 'React', 'Three.js'],
+    repo: 'https://github.com/Anand-8876/nova-app',
   },
   {
     name: 'FitTrack',
@@ -99,7 +106,6 @@ export const projects: Project[] = [
       'An AI nutrition and fitness tracker: log meals by photo, text or entry; Claude API structured outputs itemise calories and macros (including Indian meals). A photo body-fat estimate drives Katch-McArdle targets. DB-backed sessions with hashed tokens and device revocation.',
     tech: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind', 'Claude API'],
     repo: 'https://github.com/Anand-8876/fitness-track',
-    live: 'https://fitness-track-eta.vercel.app',
   },
   {
     name: 'Anand-OS',
@@ -128,6 +134,13 @@ export const projects: Project[] = [
     tech: ['Next.js', 'TypeScript', 'Tailwind'],
     repo: 'https://github.com/Anand-8876/Resume-builder',
     live: 'https://resume-builder-six-liart.vercel.app',
+  },
+  {
+    name: 'Fitness Plan Tracker',
+    blurb: 'An installable PWA for phone and desktop that tracks a daily routine, diet and gym split from a chosen start date: meals, water, sets with last-time hints, weekly weigh-ins and progress charts, all stored on the device.',
+    tech: ['JavaScript', 'PWA', 'Service Worker', 'localStorage'],
+    repo: 'https://github.com/Anand-8876/fitness-tracker',
+    live: 'https://fitness-tracker-opal-two.vercel.app',
   },
   {
     name: 'CamBrain',
@@ -180,5 +193,5 @@ export const skills: { group: string; items: string[] }[] = [
   { group: 'Frontend', items: ['React.js', 'Next.js', 'Redux Toolkit', 'Vite', 'MUI', 'Tailwind', 'React Leaflet', 'Chart.js', 'Recharts', 'HTML5', 'CSS3', 'Sass'] },
   { group: 'Backend & Data', items: ['Node.js', 'Express', 'REST APIs', 'Socket.io', 'WebRTC', 'MongoDB', 'Mongoose', 'Prisma', 'SQLite', 'Zod', 'JWT'] },
   { group: 'DevOps & Cloud', items: ['AWS (S3, EC2, Cognito, Lambda, SNS, SES)', 'Docker', 'Nginx', 'GitLab CI/CD (blue-green)'] },
-  { group: 'AI & Specializations', items: ['Claude API', 'Ollama (Llama 3)', 'OpenCV', 'System Design', 'LLD', 'RBAC & API security'] },
+  { group: 'AI & Specializations', items: ['Claude API', 'Ollama (Llama 3)', 'llama.cpp', 'Whisper', 'OpenCV', 'System Design', 'LLD', 'RBAC & API security'] },
 ];
